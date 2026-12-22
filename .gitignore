@@ -1,0 +1,23 @@
+# Per-worktree scratch space (keep the folder itself)
+/tmp/*
+!/tmp/.gitkeep
+
+# Dependencies and builds
+node_modules/
+build/
+dist/
+.react-router/
+
+# Cloudflare local state and secrets (per worktree)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Test output
+playwright-report/
+test-results/
+coverage/
+
+# OS and editor
+.DS_Store

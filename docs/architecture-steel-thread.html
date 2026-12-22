@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrowleaf steel thread</title>
+<meta name="claude:search" content="A dark-themed architecture brief for Narrowleaf, a Getting Things Done app on React Router 8, Cloudflare Workers and D1. Pick a release checkpoint to see which parts of the stack are real, then read the checks, passkey sign-in and how to add GitHub later, per-user Durable Objects for live updates, authorization gates, data model, upgrade plan and open decisions. Like a system-design one-pager or release plan with an interactive diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#0b1411;--band:#0f1c18;--card:#13231e;--ink:#e6efe9;--mute:#9fb3aa;--line:#24382f;
+--hero:#072a20;--leaf:#7fd49b;--lime:#d4f28a;--coral:#ff7a63;--code:#08100d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.02em;max-width:22ch}
+h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--leaf)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere;color:#cfe9d8}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero)}
+.hero .lede{font-size:18px;max-width:64ch;margin-top:14px;color:#cfe2d8}
+.alt{background:var(--band)}
+.sub{color:var(--mute);font-size:17px;margin-bottom:24px}
+.nav{display:flex;gap:6px 18px;overflow-x:auto;padding:10px 0 0;margin-top:18px;border-top:1px solid #ffffff22;font-size:15px}
+.nav a{flex:none;color:var(--lime);text-decoration:none;padding:8px 0}
+.nav a:hover{text-decoration:underline}
+.cps{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.cps button{font:600 15px "JetBrains Mono",monospace;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #ffffff33;background:transparent;color:var(--ink);cursor:pointer}
+.cps button[aria-pressed=true]{background:var(--lime);color:#13230f;border-color:var(--lime)}
+.cps .ships{font:500 13px Inter,sans-serif;color:var(--lime);align-self:center;margin-left:4px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.cpnote{margin-top:12px;color:#cfe2d8;min-height:3em;max-width:80ch}
+.cpnote b{color:var(--lime)}
+figure{margin:18px 0 0}
+.diag{overflow-x:auto}
+.diag svg{display:block;width:100%;min-width:780px;height:auto;color:var(--ink)}
+.diag [data-from]{transition:opacity .25s}
+.diag .off{opacity:.13}
+.diag .gone{display:none}
+@media (prefers-reduced-motion:reduce){.diag [data-from]{transition:none}}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:84ch}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.cpcards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.cpc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.cpc.sel{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+.cpc h3{font-family:"JetBrains Mono",monospace;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cpc h3 small{font:600 13px Inter,sans-serif;color:var(--lime)}
+.cpc dl{margin:0;display:grid;gap:8px;font-size:15px}
+.cpc dt{color:var(--mute);font-size:13px;font-weight:600}
+.cpc dd{margin:0}
+.cpc ul{margin:0;padding-left:18px;font-size:15px}
+.cpc ul li{margin-bottom:4px}
+.rejoin{border-top:1px dashed var(--line);padding-top:10px;font-size:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.rejoin span{color:var(--mute)}
+.tag{display:inline-block;font:600 12.5px "JetBrains Mono",monospace;padding:2px 9px;border-radius:99px;margin:0 6px 6px 0;white-space:nowrap}
+.t-dec{background:var(--lime);color:#13230f}
+.t-cp{background:#163a2c;color:var(--leaf)}
+.t-open{background:#3b1a14;color:#ffb3a5}
+.layers{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.layer{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:14px 18px;border-top:1px solid var(--line);align-items:start}
+.layer:first-child{border-top:0}
+.layer b{font-family:"Inter Tight",sans-serif}
+.layer .what{font-weight:500}
+.layer .why{color:var(--mute);font-size:15px}
+@media(max-width:760px){.layer{grid-template-columns:1fr;gap:4px}}
+.rules{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rules li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rules li b{font-family:"Inter Tight",sans-serif;font-size:17px}
+.rules li div:last-child{color:var(--mute);font-size:15px}
+@media(max-width:700px){.rules li{grid-template-columns:1fr;gap:4px}}
+.two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.gates{list-style:none;padding:0;margin:8px 0 0}
+.gates li{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.gates li:first-child{border-top:0}
+.gates h3{color:var(--leaf);font-size:17px}
+.gates .fail{font-size:14px;color:var(--mute);margin-top:4px}
+@media(max-width:700px){.gates li{grid-template-columns:1fr;gap:4px}}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;margin:8px 0 0;color:#d6e7dd}
+pre .c{color:#7d978b}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;font-size:14px;color:var(--mute)}
+.copy{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.tbl h3{padding:12px 16px;margin:0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-family:"JetBrains Mono",monospace;font-size:16px}
+.tbl h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.tbl.ours{border:2px solid var(--leaf)}
+.tbl.up{border:2px dashed var(--lime)}
+.tbl.later{border-style:dashed;background:transparent}
+.cols{list-style:none;margin:0;padding:6px 0}
+.cols li{display:flex;justify-content:space-between;gap:12px;padding:5px 16px;font-size:14px}
+.cols li span{color:var(--mute);text-align:right;font-size:13px}
+.cols li.k code{color:var(--lime);font-weight:600}
+.tnote{padding:0 16px 12px;margin:0;font-size:13.5px;color:var(--mute)}
+.limits{width:100%;border-collapse:collapse;font-size:15px}
+.limits th,.limits td{text-align:left;padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+.limits th{font-weight:600;color:var(--mute);font-size:14px;border-top:0}
+.limits td:first-child{font-weight:600}
+.dec{border:1px solid var(--line);border-left:4px solid var(--coral);padding:16px 18px;background:var(--card);border-radius:0 12px 12px 0}
+.dec.block{border-left-color:var(--lime)}
+.dec ul{margin:6px 0 10px;padding-left:18px;font-size:15px}
+.dec .rec{font-size:15px;margin:0}
+.dec .rec b{color:var(--leaf)}
+.road{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.road li{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) minmax(0,.8fr);gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
+.road li b{font-family:"Inter Tight",sans-serif;font-size:17px}
+.road li .pre{color:var(--mute)}
+.road li.now b{color:var(--lime)}
+@media(max-width:760px){.road li{grid-template-columns:1fr;gap:2px}}
+.changes{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:22px}
+.changes ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.links{columns:2 300px;padding-left:18px}
+.links li{margin-bottom:6px;break-inside:avoid}
+.note{font-size:14px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>Alex adds "Organize a meetup", reloads, and checks it off at the live URL</h1>
+<p class="lede">That one journey is Narrowleaf's steel thread. It reaches every layer we need: a polished Inbox, a task store in D1, real sign-in with ownership checked on the server, and a verified deploy on Cloudflare Workers. It is built in four tagged checkpoints, each adding one real layer under the same screen.</p>
+<nav class="nav" aria-label="Sections">
+<a href="#checkpoints">Checkpoints</a><a href="#rules">Rules → mechanisms</a><a href="#stack">Stack</a><a href="#signin">Sign-in</a><a href="#auth">Authorization</a><a href="#data">Data model</a><a href="#limits">Platform limits</a><a href="#open">Open decisions</a><a href="#road">After the release</a><a href="#refs">References</a>
+</nav>
+
+<div class="cps" role="group" aria-label="Show the stack at checkpoint">
+<button type="button" id="cp0" data-cp="0" aria-pressed="false">local-list</button>
+<button type="button" id="cp1" data-cp="1" aria-pressed="false">persistent-list</button>
+<button type="button" id="cp2" data-cp="2" aria-pressed="true">private-list</button>
+<button type="button" id="cp3" data-cp="3" aria-pressed="false">first-upgrade</button>
+<span class="ships">The first release ships at private-list</span>
+</div>
+<p class="cpnote" id="cpnote" aria-live="polite"></p>
+
+<figure class="diag">
+<svg viewBox="0 0 1100 420" role="img" aria-label="Request path for Narrowleaf. The browser calls one Cloudflare Worker. Auth routes go to Better Auth; other routes go through middleware that decides who the user is, then the Inbox loader or action, then a tasks repository scoped to that user, then D1. Parts that don't exist yet at the chosen checkpoint are dimmed.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a63"/></marker>
+</defs>
+<g font-family="Inter, sans-serif" font-size="13" fill="currentColor">
+
+<!-- worker boundary -->
+<rect x="180" y="18" width="752" height="384" rx="14" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="5 5"/>
+<text x="196" y="40" font-size="12" opacity=".7" data-from="0" data-to="1" data-swap="1">Worker in workerd: pnpm run dev (localhost)</text>
+<text x="196" y="40" font-size="12" opacity=".7" data-from="2" data-to="3" data-swap="1">Cloudflare Worker at the live URL · build carries its commit SHA</text>
+
+<!-- browser -->
+<g data-from="0">
+<rect x="14" y="150" width="140" height="120" rx="10" fill="#13231e" stroke="currentColor" stroke-width="1.5"/>
+<text x="84" y="178" text-anchor="middle" font-weight="600" font-size="15">Inbox screen</text>
+<text x="84" y="198" text-anchor="middle" opacity=".75">React 19 · shadcn</text>
+<text x="84" y="214" text-anchor="middle" opacity=".75">Base UI · Tailwind</text>
+</g>
+<g data-from="0" data-to="0" data-swap="1">
+<rect x="20" y="228" width="128" height="30" rx="6" fill="#3b1a14" stroke="#ff7a63"/>
+<text x="84" y="248" text-anchor="middle" font-size="12" fill="#ffb3a5">tasks in page memory</text>
+</g>
+
+<!-- worker entry -->
+<g data-from="0">
+<rect x="206" y="160" width="146" height="96" rx="10" fill="#13231e" stroke="currentColor" stroke-width="1.5"/>
+<text x="279" y="192" text-anchor="middle" font-weight="600" font-size="15">fetch() entry</text>
+<text x="279" y="212" text-anchor="middle" opacity=".75">workers/app.ts</text>
+<text x="279" y="230" text-anchor="middle" opacity=".75">routes by path</text>
+<line x1="154" y1="208" x2="204" y2="208" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+</g>
+
+<!-- better auth -->
+<g data-from="2">
+<rect x="420" y="58" width="196" height="84" rx="10" fill="#13231e" stroke="currentColor" stroke-width="1.5"/>
+<text x="518" y="90" text-anchor="middle" font-weight="600" font-size="15">Better Auth</text>
+<text x="518" y="110" text-anchor="middle" opacity=".75">/api/auth/*: passkey</text>
+<text x="518" y="126" text-anchor="middle" opacity=".75">ceremonies, session cookie</text>
+<polyline points="352,184 388,184 388,100 418,100" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="396" y="164" font-size="12" opacity=".8">/api/auth/*</text>
+<line x1="616" y1="100" x2="962" y2="100" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="790" y="90" text-anchor="middle" font-size="12" opacity=".8">user · session · passkey</text>
+<line x1="478" y1="276" x2="478" y2="144" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+<text x="486" y="214" font-size="12" opacity=".8">getSession()</text>
+</g>
+
+<!-- middleware -->
+<g data-from="0">
+<rect x="398" y="278" width="164" height="90" rx="10" fill="#d4f28a"/>
+<text x="480" y="306" text-anchor="middle" font-weight="600" font-size="15" fill="#13230f">Identity middleware</text>
+<polyline points="352,232 378,232 378,322 396,322" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="372" y="356" text-anchor="end" font-size="12" opacity=".8">every other route</text>
+</g>
+<text x="480" y="328" text-anchor="middle" fill="#13230f" data-from="0" data-to="1" data-swap="1">server resolves</text>
+<text x="480" y="345" text-anchor="middle" fill="#13230f" font-weight="600" data-from="0" data-to="1" data-swap="1">seeded user Alex</text>
+<text x="480" y="328" text-anchor="middle" fill="#13230f" data-from="2" data-swap="1">session cookie</text>
+<text x="480" y="345" text-anchor="middle" fill="#13230f" font-weight="600" data-from="2" data-swap="1">→ userContext</text>
+
+<!-- loader/action -->
+<g data-from="1">
+<rect x="588" y="278" width="140" height="90" rx="10" fill="#13231e" stroke="currentColor" stroke-width="1.5"/>
+<text x="658" y="308" text-anchor="middle" font-weight="600" font-size="15">/inbox</text>
+<text x="658" y="328" text-anchor="middle" opacity=".75">loader + action</text>
+<text x="658" y="345" text-anchor="middle" opacity=".75">user from context only</text>
+<line x1="562" y1="322" x2="586" y2="322" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+</g>
+
+<!-- repo -->
+<g data-from="1">
+<rect x="754" y="278" width="152" height="90" rx="10" fill="#d4f28a"/>
+<text x="830" y="308" text-anchor="middle" font-weight="600" font-size="15" fill="#13230f">tasksFor(userId)</text>
+<text x="830" y="328" text-anchor="middle" fill="#13230f">every query has</text>
+<text x="830" y="345" text-anchor="middle" fill="#13230f">user_id = ?</text>
+<line x1="728" y1="322" x2="752" y2="322" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="906" y1="322" x2="962" y2="322" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="934" y="312" text-anchor="middle" font-size="12" opacity=".8">SQL</text>
+</g>
+
+<!-- D1 -->
+<g data-from="1">
+<path d="M964 66 a64 16 0 0 1 128 0 v290 a64 16 0 0 1 -128 0z" fill="#13231e" stroke="currentColor" stroke-width="1.5"/>
+<path d="M964 66 a64 16 0 0 0 128 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="1028" y="124" text-anchor="middle" font-weight="600" font-size="15">D1</text>
+<text x="1028" y="300" text-anchor="middle" font-weight="600" fill="#7fd49b">tasks</text>
+</g>
+<g data-from="2"><text x="1028" y="170" text-anchor="middle" opacity=".8">user</text><text x="1028" y="188" text-anchor="middle" opacity=".8">session</text><text x="1028" y="206" text-anchor="middle" opacity=".8">passkey</text><text x="1028" y="224" text-anchor="middle" opacity=".8">account</text></g>
+<g data-from="3"><text x="1028" y="326" text-anchor="middle" font-weight="600" fill="#d4f28a">next_actions</text><text x="1028" y="342" text-anchor="middle" font-size="11" opacity=".8">(empty)</text></g>
+
+<!-- reject path -->
+<g data-from="2">
+<polyline points="430,368 430,392 84,392 84,272" fill="none" stroke="#ff7a63" stroke-width="1.5" marker-end="url(#ahc)"/>
+<text x="250" y="386" text-anchor="middle" font-size="12" fill="#ff7a63">no session → /sign-in · not yours → 404</text>
+</g>
+</g>
+</svg>
+<figcaption>Lime boxes are where the server decides who you are and what you may touch. Static JS and CSS come from Workers Static Assets before the Worker runs. Use the checkpoint buttons above to dim what isn't real yet.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band" id="checkpoints">
+<div class="wrap">
+<h2>Four checkpoints, one screen</h2>
+<p class="sub">Each checkpoint is a git tag that has passed its checks. Its rejoin card says how to get back to it if a later step stalls. Launch and data lines beyond <code>pnpm run dev</code> are proposals.</p>
+<div class="cpcards" id="cards"></div>
+<div class="changes">
+<h3>Changes from the first draft of this page</h3>
+<ul>
+<li><b>v4:</b> live Inbox updates are decided: one Durable Object per user with hibernating WebSockets, relaying new captures to open tabs, from the next slice (see <a href="#open">Open decisions</a>).</li>
+<li><b>v3:</b> sign-in is decided: passkeys first, through Better Auth's passkey plugin, built so GitHub or another provider can be added later without touching app code or data (see <a href="#signin">Sign-in</a>).</li>
+<li>Magic link dropped: the requirements defer email sign-in.</li>
+<li>The single <code>task</code> table with a seven-value GTD status is now <code>tasks</code> with just open and done. Next actions get their own table at <code>first-upgrade</code>, linked back to the original capture.</li>
+<li>Identity starts as a seeded user Alex resolved on the server, before any sign-in screen exists.</li>
+<li>The release adds two proofs: the deployed build's commit matches the reviewed tag, and an isolation check signs in as Sam, whose own list must load in the same run.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="rules">
+<div class="wrap">
+<h2>Each product rule has one place that enforces it</h2>
+<p class="sub">These rules come from the Narrowleaf requirements. Each one maps to the code or check that makes it true.</p>
+<ul class="rules" id="rulelist"></ul>
+</div>
+</section>
+
+<section class="band" id="stack">
+<div class="wrap">
+<h2>The stack, and when each piece becomes real</h2>
+<p class="sub">The green tag shows which checkpoint each piece arrives at. A lime tag means decided; coral means still open.</p>
+<div class="layers">
+<div class="layer"><b>UI kit</b><div class="what"><span class="tag t-cp">local-list</span><span class="tag t-dec">decided</span>Tailwind v4 + shadcn/ui, <code>base-*</code> style</div><div class="why">shadcn now defaults to Base UI primitives. Checkbox, Input and focus rings come from it, which covers keyboard completion and visible focus at the first checkpoint.</div></div>
+<div class="layer"><b>Rendering</b><div class="what"><span class="tag t-cp">local-list</span><span class="tag t-dec">decided</span>React 19 + React Router 8, framework mode, SSR</div><div class="why">The Cloudflare Vite plugin doesn't support SPA mode or prerendering, so every page is server-rendered. That suits us: nothing renders without the server deciding who the user is.</div></div>
+<div class="layer"><b>Dev and build</b><div class="what"><span class="tag t-cp">local-list</span><span class="tag t-dec">decided</span>Vite 7 + <code>@cloudflare/vite-plugin</code>, pnpm</div><div class="why"><code>pnpm run dev</code> runs the app in workerd, the same runtime as production, with local D1. v8 removed the old React Router Cloudflare dev proxy.</div></div>
+<div class="layer"><b>Storage</b><div class="what"><span class="tag t-cp">persistent-list</span>D1 + Drizzle ORM, drizzle-kit migrations</div><div class="why">Migrations are SQL files that <code>wrangler d1 migrations apply</code> runs locally, in preview and in production. The same schema feeds the auth adapter.</div></div>
+<div class="layer"><b>Auth</b><div class="what"><span class="tag t-cp">private-list</span><span class="tag t-dec">decided</span>Better Auth + passkey plugin, users and sessions in our D1</div><div class="why">Passkeys first; GitHub or another provider attaches later as another sign-in method on the same user. Verifying a passkey signature is cheap, so the Free plan's CPU limit is fine. Playwright's virtual authenticator signs in synthetic Alex and Sam.</div></div>
+<div class="layer"><b>Realtime</b><div class="what"><span class="tag t-cp">next slice</span><span class="tag t-dec">decided</span>Durable Objects, one per user, hibernating WebSockets</div><div class="why">Each open Inbox tab connects to its user's object, which pushes new captures from the app or MCP without a reload. It relays only: D1 stays the record. Needs a <code>durable_objects</code> binding and a migration entry in <code>wrangler.jsonc</code>.</div></div>
+<div class="layer"><b>Hosting</b><div class="what"><span class="tag t-cp">private-list</span><span class="tag t-dec">decided</span>Cloudflare Workers + Static Assets, Wrangler</div><div class="why">One Worker serves pages, auth endpoints and assets. Uses the <code>nodejs_compat</code> flag. The build embeds its git SHA so the live revision can be checked.</div></div>
+<div class="layer"><b>Checks</b><div class="what"><span class="tag t-cp">local-list → private-list</span>Vitest in workerd, Playwright</div><div class="why">The persistence and isolation checks run as integration tests against real local D1. The 390px phone check and the live smoke check run in Playwright.</div></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="signin">
+<div class="wrap">
+<h2>Sign-in: passkeys until it hurts, and nothing else knows</h2>
+<p class="sub">Every sign-in method attaches to one user row that we own. App code only ever sees <code>user.id</code>, so adding GitHub later means a new row in <code>account</code>, not a new kind of user.</p>
+
+<figure class="diag" style="margin-top:0">
+<svg viewBox="0 0 1000 310" role="img" aria-label="Sign-in methods attach to one user row. A passkey is stored in the passkey table; GitHub or another provider, added later, is stored in the account table; the seeded dev user maps straight to a user. Both tables point at our user.id. The app on the far side of the seam reads only user.id through userContext.">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="13" fill="currentColor">
+<rect x="20" y="24" width="180" height="52" rx="10" fill="#d4f28a"/>
+<text x="110" y="47" text-anchor="middle" font-weight="600" font-size="15" fill="#13230f">Passkey</text>
+<text x="110" y="65" text-anchor="middle" font-size="12" fill="#13230f">now · private-list</text>
+<rect x="20" y="104" width="180" height="52" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+<text x="110" y="127" text-anchor="middle" font-weight="600" font-size="15">GitHub</text>
+<text x="110" y="145" text-anchor="middle" font-size="12" opacity=".75">later: config + a button</text>
+<rect x="20" y="172" width="180" height="52" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+<text x="110" y="195" text-anchor="middle" font-weight="600" font-size="15">Google, email…</text>
+<text x="110" y="213" text-anchor="middle" font-size="12" opacity=".75">later, same pattern</text>
+<rect x="20" y="244" width="180" height="46" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="2 4"/>
+<text x="110" y="272" text-anchor="middle" font-size="13" opacity=".8">Seeded Alex (dev only)</text>
+
+<rect x="300" y="24" width="200" height="52" rx="8" fill="#13231e" stroke="currentColor"/>
+<text x="400" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600">passkey</text>
+<text x="400" y="65" text-anchor="middle" font-size="12" opacity=".75">public key, counter, user_id</text>
+<rect x="300" y="104" width="200" height="120" rx="8" fill="#13231e" stroke="currentColor" stroke-dasharray="5 4"/>
+<text x="400" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600">account</text>
+<text x="400" y="170" text-anchor="middle" font-size="12" opacity=".75">provider_id, account_id,</text>
+<text x="400" y="186" text-anchor="middle" font-size="12" opacity=".75">user_id</text>
+
+<line x1="200" y1="50" x2="298" y2="50" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah2)"/>
+<text x="249" y="42" text-anchor="middle" font-size="11" opacity=".8">WebAuthn</text>
+<line x1="200" y1="130" x2="298" y2="130" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
+<text x="249" y="122" text-anchor="middle" font-size="11" opacity=".8">OAuth</text>
+<line x1="200" y1="198" x2="298" y2="198" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
+
+<rect x="600" y="110" width="150" height="80" rx="10" fill="#d4f28a"/>
+<text x="675" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="15" fill="#13230f">user.id</text>
+<text x="675" y="164" text-anchor="middle" font-size="12" fill="#13230f">ours, never a provider id</text>
+<polyline points="500,50 550,50 550,135 598,135" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah2)"/>
+<line x1="500" y1="164" x2="598" y2="164" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
+<polyline points="200,267 675,267 675,192" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="2 4" marker-end="url(#ah2)"/>
+
+<line x1="790" y1="20" x2="790" y2="290" stroke="#ff7a63" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="798" y="36" font-size="12" fill="#ff7a63">the seam</text>
+<line x1="750" y1="150" x2="828" y2="150" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah2)"/>
+<rect x="830" y="104" width="160" height="92" rx="10" fill="#13231e" stroke="currentColor" stroke-width="1.5"/>
+<text x="910" y="134" text-anchor="middle" font-weight="600" font-size="15">The app</text>
+<text x="910" y="154" text-anchor="middle" font-size="12" opacity=".75">userContext,</text>
+<text x="910" y="170" text-anchor="middle" font-size="12" opacity=".75">tasks.user_id</text>
+</g>
+</svg>
+<figcaption>Solid and lime: what ships at private-list. Dashed: what a provider switch adds. Nothing right of the seam changes when a sign-in method is added or removed.</figcaption>
+</figure>
+
+<div class="two" style="margin-top:26px">
+<div>
+<h3>The passkey flow</h3>
+<ol class="gates">
+<li><div><h3>Create account</h3></div><div>The user enters a display name and taps "Create passkey". Registration runs without a session (<code>requireSession: false</code>), and a <code>resolveUser</code> hook creates the <code>user</code> row. On success the session cookie is set.<div class="fail">Use a random WebAuthn user handle, not <code>user.id</code>: Better Auth warns that an id-based handle leaks internal ids during sign-up.</div></div></li>
+<li><div><h3>Sign in</h3></div><div>"Sign in with passkey" uses discoverable credentials, so no username field is needed. Browser autofill (conditional UI) can offer the passkey in place.</div></li>
+<li><div><h3>Add a second passkey</h3></div><div>In settings, while signed in. This is the main defense against losing a device, since there's no email recovery yet.</div></li>
+<li><div><h3>Tests</h3></div><div>Playwright's Chromium virtual authenticator registers and signs in synthetic Alex and Sam, both at the live URL and locally. <code>signInAs()</code> hides which method is used.</div></li>
+</ol>
+</div>
+<div>
+<h3>What keeps a provider switch cheap</h3>
+<ol class="gates">
+<li><div><h3>One door</h3></div><div>Only <code>app/auth/</code> imports Better Auth. Everything else reads <code>userContext</code> or calls <code>requireUser()</code>.</div></li>
+<li><div><h3>Our ids only</h3></div><div>App tables reference <code>user.id</code>. Provider subjects live only in <code>account</code> and <code>passkey</code>.</div></li>
+<li><div><h3>Many methods per user</h3></div><div>Adding GitHub: enable it in config and add "Link GitHub" in settings. A signed-in passkey user links it and gets a new <code>account</code> row on the same user, with the same tasks and no data migration.</div></li>
+<li><div><h3>Link only while signed in</h3></div><div>Never auto-link accounts by matching email: passkey users have no verified email, so auto-linking would let anyone with a matching GitHub email take the account over.</div></li>
+<li><div><h3>Screen from config</h3></div><div>The sign-in page renders a button for each entry in <code>SIGN_IN_METHODS</code>. Adding a provider is a config change and one secret.</div></li>
+<li><div><h3>Leaving Better Auth</h3></div><div>If we ever move to a hosted provider, the identity middleware is the only swap point. It maps the provider's subject to <code>user.id</code> through <code>account</code>.</div></li>
+</ol>
+</div>
+</div>
+
+<div class="codehead"><span>Sketch: the only file that knows how people sign in. Check option names against the passkey plugin docs.</span><button type="button" class="copy" data-copy="c0">Copy</button></div>
+<pre id="c0"><span class="c">// app/auth/methods.ts</span>
+export const SIGN_IN_METHODS = ["passkey"] as const;   <span class="c">// later: ["passkey", "github"]</span>
+
+<span class="c">// app/auth/server.ts</span>
+export const getAuth = (env: Env) =&gt; betterAuth({
+  baseURL: env.APP_URL,
+  database: drizzleAdapter(drizzle(env.DB, { schema }), { provider: "sqlite" }),
+  plugins: [
+    passkey({
+      rpID: env.RP_ID,             <span class="c">// the production domain; "localhost" in dev</span>
+      rpName: "Narrowleaf",
+      origin: env.APP_URL,
+      registration: { requireSession: false, resolveUser: createUserFromName, createSession: true },
+    }),
+  ],
+  <span class="c">// socialProviders: { github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET } },</span>
+  account: { accountLinking: { enabled: true, trustedProviders: [] } },   <span class="c">// explicit linking only</span>
+});</pre>
+
+<h3 style="margin-top:28px">How we'll know it hurts</h3>
+<div class="grid" style="margin-top:10px">
+<div class="dec"><h3>Lost devices</h3><p class="rec">Someone loses every passkey and can't get back in. With no email, that account is gone. <b>Watch:</b> support requests. <b>First fix:</b> recovery codes, or link GitHub.</p></div>
+<div class="dec"><h3>Ceremony failures</h3><p class="rec">Some browser, device or password manager fails registration or sign-in. <b>Watch:</b> count failed ceremonies by user agent in Workers logs.</p></div>
+<div class="dec"><h3>People ask for it</h3><p class="rec">Users ask for "Sign in with GitHub". <b>Then:</b> enable it as a second method; passkey users keep their accounts.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="auth">
+<div class="wrap">
+<h2>The server decides who you are, and the data layer won't run without it</h2>
+<p class="sub">Identity changes source between checkpoints: a seeded Alex first, then a real session. The rest of the path stays the same, so the ownership code is written once and never touches the sign-in method.</p>
+<div class="two">
+<div>
+<h3>Where identity comes from</h3>
+<ol class="gates">
+<li><div><h3>local-list · persistent-list</h3></div><div>Middleware resolves the seeded user Alex on the server. There is no sign-in screen, but loaders still read the user from context, never from the request.<div class="fail">The seeded mode must not reach production. The deploy check fails if it is on, and the smoke check confirms an anonymous request gets the sign-in page.</div></div></li>
+<li><div><h3>private-list onward</h3></div><div>Middleware calls <code>getSession()</code> on the cookie (<code>HttpOnly; Secure; SameSite=Lax</code>). No session → redirect to <code>/sign-in</code> from the protected <code>_app</code> layout.</div></li>
+</ol>
+<h3 style="margin-top:22px">Gates on every request</h3>
+<ol class="gates">
+<li><div><h3>Identity</h3></div><div>The user is put in <code>userContext</code>. Task ids from forms are inputs, never proof of ownership.</div></li>
+<li><div><h3>Protected layout</h3></div><div>Every private route sits under <code>routes/_app.tsx</code>. A route outside it is public by definition.</div></li>
+<li><div><h3>Mutations</h3></div><div>Add and complete are POST actions. Better Auth checks Origin on its routes; our middleware checks Origin on ours.</div></li>
+<li><div><h3>Scoped repository</h3></div><div><code>tasksFor(db, userId)</code> is the only code that touches <code>tasks</code>. Completing someone else's id updates zero rows, which becomes a 404.</div></li>
+</ol>
+</div>
+<div>
+<h3>The isolation check at private-list</h3>
+<ol class="gates">
+<li><div><h3>Setup</h3></div><div>Alex and Sam are synthetic users. Alex has a known task, "Organize a meetup".</div></li>
+<li><div><h3>Sam's own list loads</h3></div><div>In the same run, Sam sees Sam's tasks.<div class="fail">This shows that a refusal later is about ownership, not a broken session.</div></div></li>
+<li><div><h3>Sam is refused</h3></div><div>Reading or completing Alex's task by its real id returns 404.<div class="fail">This catches a handler that trusts a caller-supplied task id.</div></div></li>
+<li><div><h3>Alex is untouched</h3></div><div>Alex's row is unchanged: still open, same <code>completed_at</code>.</div></li>
+</ol>
+</div>
+</div>
+
+<div class="codehead"><span>Sketch: identity middleware and scoped repository (React Router 8 context API, untested)</span><button type="button" class="copy" data-copy="c1">Copy</button></div>
+<pre id="c1"><span class="c">// app/root.tsx: the server decides who the user is</span>
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({ request, context }) =&gt; {
+    const { env } = context.get(cfContext);
+    const user = env.IDENTITY === "seeded"          <span class="c">// local-list, persistent-list</span>
+      ? await seededUser(env.DB, "alex")
+      : (await getAuth(env).api.getSession({ headers: request.headers }))?.user ?? null;
+    context.set(userContext, user);
+  },
+];
+
+<span class="c">// app/data/tasks.server.ts: the only door to `tasks`</span>
+export function tasksFor(db: DB, userId: string) {
+  const mine = eq(tasks.userId, userId);
+  return {
+    inbox: () =&gt; db.select().from(tasks).where(mine).orderBy(tasks.createdAt),
+    add: (title: string) =&gt;
+      db.insert(tasks).values({ id: uuidv7(), userId, title, status: "open", createdAt: Date.now() }),
+    complete: async (id: string) =&gt; {
+      const r = await db.update(tasks).set({ status: "done", completedAt: Date.now() })
+        .where(and(mine, eq(tasks.id, id), eq(tasks.status, "open")));
+      if (r.meta.changes === 0) throw data(null, { status: 404 });
+    },
+  };
+}</pre>
+
+<div class="codehead"><span>Sketch: the isolation check</span><button type="button" class="copy" data-copy="c2">Copy</button></div>
+<pre id="c2">test("Sam cannot see or change Alex's task", async () =&gt; {
+  const alex = await signInAs("alex"), sam = await signInAs("sam");
+  const id = await alex.add("Organize a meetup");
+  const before = await alex.row(id);
+
+  expect((await sam.get("/inbox")).status).toBe(200);              <span class="c">// Sam's own list works</span>
+  expect(await sam.inboxTitles()).not.toContain("Organize a meetup");
+  expect((await sam.post("/inbox", { intent: "complete", id })).status).toBe(404);
+
+  expect(await alex.row(id)).toEqual(before);                       <span class="c">// Alex untouched</span>
+});</pre>
+</div>
+</section>
+
+<section class="band alt" id="data">
+<div class="wrap">
+<h2>Data model: one table for the release, one more for the upgrade</h2>
+<p class="sub">In the first release, an Inbox item is a plain task you can check off. The full product separates a capture from an action, and <code>first-upgrade</code> prepares for that without touching existing rows.</p>
+<div class="grid">
+<div class="tbl ours"><h3>tasks <small>persistent-list</small></h3><ul class="cols">
+<li class="k"><code>id</code><span>text PK, UUIDv7</span></li>
+<li class="k"><code>user_id</code><span>→ user.id, NOT NULL</span></li>
+<li><code>title</code><span>text, the original wording</span></li>
+<li><code>status</code><span>open · done</span></li>
+<li><code>created_at</code><span>int ms</span></li>
+<li><code>completed_at</code><span>int ms, null</span></li>
+</ul><p class="tnote">Index <code>(user_id, status, created_at)</code>. At persistent-list, <code>user_id</code> points at the seeded Alex.</p></div>
+<div class="tbl up"><h3>next_actions <small>first-upgrade</small></h3><ul class="cols">
+<li class="k"><code>id</code><span>text PK</span></li>
+<li class="k"><code>user_id</code><span>→ user.id, NOT NULL</span></li>
+<li class="k"><code>task_id</code><span>→ tasks.id: the original capture</span></li>
+<li><code>title</code><span>verb-first action text</span></li>
+<li><code>created_at · completed_at</code><span>int ms</span></li>
+</ul><p class="tnote">Added empty. Only the link back to the capture is required by the plan; the other columns are a proposal.</p></div>
+<div class="tbl"><h3>user · session · passkey · account <small>private-list</small></h3><ul class="cols">
+<li class="k"><code>user</code><span>id (ours), name, email</span></li>
+<li><code>session</code><span>token in cookie, expires_at</span></li>
+<li><code>passkey</code><span>credential_id, public_key, counter, user_id</span></li>
+<li><code>account</code><span>provider_id, account_id, user_id: empty until GitHub</span></li>
+<li><code>verification</code><span>short-lived tokens</span></li>
+</ul><p class="tnote">Owned and migrated by Better Auth's schema. A user can have many passkeys and many accounts.</p></div>
+</div>
+
+<h3 style="margin-top:30px">The upgrade check at first-upgrade</h3>
+<ol class="gates">
+<li><div><h3>Expand only</h3></div><div>The migration only creates <code>next_actions</code>. It never alters or rewrites <code>tasks</code>.</div></li>
+<li><div><h3>Run it twice</h3></div><div>Against the same populated copy, run the upgrade twice. Task rows must match the snapshot exactly (ids, status, <code>completed_at</code>), and <code>next_actions</code> must stay empty both times.</div></li>
+<li><div><h3>Old Worker, new schema</h3></div><div>Rehearse the previous Worker against the upgraded schema in preview before tagging. This is the rollback path.</div></li>
+<li><div><h3>Nothing visible changes</h3></div><div>Alex's task is still open in the Inbox and the screens look the same.</div></li>
+</ol>
+
+<h3 style="margin-top:26px">Where the full product takes it</h3>
+<div class="grid" style="margin-top:12px">
+<div class="tbl later"><h3>projects <small>slice 4</small></h3><ul class="cols"><li><code>outcome</code><span>"Meetup booked"</span></li><li><code>next_actions.project_id</code><span>nullable</span></li></ul></div>
+<div class="tbl later"><h3>people · waiting_for <small>slice 4</small></h3><ul class="cols"><li><code>waiting_for.person_id</code><span>what they owe you</span></li></ul></div>
+<div class="tbl later"><h3>calendar · library <small>slice 5</small></h3><ul class="cols"><li><code>calendar</code><span>pinned to a day or time</span></li><li><code>library</code><span>reference or someday</span></li></ul></div>
+</div>
+<p class="note" style="margin-top:12px">Every later table carries <code>user_id NOT NULL</code> and gets its own <code>…For(db, userId)</code> repository. "One record, many places" means views query the same row, never a copy.</p>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap">
+<h2>Platform limits that shape the design</h2>
+<p class="sub">Check current numbers on Cloudflare's limits pages before sizing.</p>
+<div class="scroll"><table class="limits stack">
+<thead><tr><th>Constraint</th><th>What it means here</th><th>Design response</th></tr></thead>
+<tbody>
+<tr><td>CPU time per request</td><td>Very tight on Workers Free. Password hashing (scrypt) can go over it.</td><td>Passkeys avoid this: verifying a signature is cheap. The Free plan works for the release.</td></tr>
+<tr><td>Passkeys are bound to a domain</td><td>A passkey only works for its relying-party ID. Changing the production domain later strands every passkey; each preview origin needs its own.</td><td>Choose the production domain before <code>private-list</code> and set <code>RP_ID</code> per environment (<code>localhost</code> in dev).</td></tr>
+<tr><td>No row-level security in D1</td><td>Nothing in the database stops a query that forgets <code>user_id</code>.</td><td>The scoped repository plus the Sam isolation check.</td></tr>
+<tr><td>D1 binding exists only per request</td><td><code>env.DB</code> lives inside <code>fetch()</code>, so the Better Auth CLI can't reach it.</td><td>Build <code>getAuth(env)</code> per request; generate schema with drizzle-kit.</td></tr>
+<tr><td>Migrations hit the live database</td><td>The new schema goes live before or alongside the new Worker.</td><td>Expand-only migrations; rehearse the old Worker on the new schema in preview.</td></tr>
+<tr><td>A URL doesn't prove a version</td><td>The live URL can be serving an older or unreviewed build.</td><td>Embed the commit SHA at build; the smoke check compares it to the tag.</td></tr>
+<tr><td>Workers runtime, not Node</td><td>No filesystem; Node APIs only through <code>nodejs_compat</code>; bundle size cap.</td><td>Keep server dependencies lean; check each one runs in workerd.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="open">
+<div class="wrap">
+<h2>Open decisions</h2>
+<p class="sub">Lime-edged decisions block <code>private-list</code>. The rest can wait until their checkpoint.</p>
+<div class="grid">
+<div class="dec block"><span class="tag t-dec">decided</span><h3>Sign-in method</h3><ul><li>Passkeys via Better Auth's passkey plugin, passkey-first sign-up</li><li>GitHub or another provider later, linked to the same user</li></ul><p class="rec"><b>Why:</b> no passwords to hash or reset, no email needed, and Playwright's virtual authenticator can automate it. See <a href="#signin">Sign-in</a>.</p></div>
+<div class="dec block"><span class="tag t-open">blocks private-list</span><h3>Production domain</h3><ul><li>A custom domain</li><li>The <code>workers.dev</code> subdomain</li></ul><p class="rec"><b>Lean:</b> a custom domain from day one. Passkeys are bound to it, so moving later locks everyone out.</p></div>
+<div class="dec"><span class="tag t-open">private-list</span><h3>What goes in user.email</h3><ul><li>Ask for an email at sign-up, stored unverified and never used to link accounts</li><li>A non-routable placeholder until a verified email arrives with GitHub</li></ul><p class="rec"><b>Lean:</b> placeholder. Better Auth's user table expects an email, but the requirements defer email, and an unverified address invites account takeover.</p></div>
+<div class="dec"><span class="tag t-open">soon after</span><h3>Recovery without email</h3><ul><li>Prompt for a second passkey after sign-up</li><li>One-time recovery codes, stored as SHA-256 hashes (cheap, since the codes are random)</li><li>Link GitHub as a backup method</li></ul><p class="rec"><b>Lean:</b> the second-passkey prompt for the release, then recovery codes when the first lockout happens.</p></div>
+<div class="dec block"><span class="tag t-open">blocks private-list</span><h3>Revision proof</h3><ul><li>Commit SHA embedded at build, exposed at <code>/version</code> or in a meta tag</li><li>Workers version metadata plus deploy messages</li></ul><p class="rec"><b>Lean:</b> SHA at build. The smoke check reads it and compares it to <code>git rev-parse private-list</code>.</p></div>
+<div class="dec"><span class="tag t-open">first-upgrade</span><h3>Preview environment</h3><ul><li>A separate D1 database and Worker env named <code>preview</code> in <code>wrangler.jsonc</code></li><li>Per-PR preview URLs</li></ul><p class="rec"><b>Lean:</b> one named preview env with a populated copy. The upgrade rehearsal needs it.</p></div>
+<div class="dec block"><span class="tag t-dec">decided</span><h3>Live Inbox updates</h3><ul><li>One Durable Object per user (<code>idFromName(user.id)</code>) holding the open Inbox tabs over hibernating WebSockets</li><li>After a capture's D1 write succeeds, from the app or MCP, the Worker tells that user's object, which pushes the new row to every open tab</li><li>The WebSocket upgrade goes through the same identity middleware, so the object is only ever reached with our own <code>user.id</code>, never an id from the client</li></ul><p class="rec"><b>Why:</b> it meets the next slice's bar (an MCP-captured item appears without a reload), hibernation keeps idle tabs cheap, and one object per user keeps fan-out isolated per user. Tasks stay in D1; the object only relays. Arrives with the next slice, after <code>first-upgrade</code>.</p></div>
+<div class="dec"><span class="tag t-open">later</span><h3>Tenant isolation model</h3><ul><li>Shared D1 with <code>user_id</code> on every row</li><li>A Durable Object with its own SQLite per user: isolated by construction</li></ul><p class="rec"><b>Lean:</b> shared D1 for the release. The per-user Durable Object for live updates is already there, so moving each user's tasks into its SQLite later is a contained change, as long as repositories stay the only door to data.</p></div>
+<div class="dec"><span class="tag t-open">persistent-list</span><h3>ORM and ids</h3><ul><li>Drizzle, Kysely or raw prepared statements</li><li>UUIDv7, ULID or nanoid</li></ul><p class="rec"><b>Lean:</b> Drizzle and UUIDv7, which sorts by creation time.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="road">
+<div class="wrap">
+<h2>After the release</h2>
+<p class="sub">These are the requirements' six slices. Clarify and Focus wait because they need none of the storage, sign-in or deploy work.</p>
+<ol class="road">
+<li class="now"><b>1 · First release</b><div>Capture and complete tasks in a private Inbox at a live URL</div><div class="pre">local → persistent → private</div></li>
+<li><b>2 · First upgrade</b><div>Storage ready for next actions; Inbox and Done kept intact</div><div class="pre">needs the private list</div></li>
+<li><b>3 · Capture → Clarify → Focus</b><div>Turn a capture into a next action and do it from Focus</div><div class="pre">needs the first upgrade</div></li>
+<li><b>4 · Projects, People, Waiting For</b><div>Track outcomes and promises</div><div class="pre">needs Clarify and Focus</div></li>
+<li><b>5 · Search, weekly review, planning</b><div>Find anything, review weekly, with Calendar and Library</div><div class="pre">needs stable records</div></li>
+<li><b>6 · Mobile, scheduling, integrations</b><div>Phone capture, email sign-in, Gmail and Calendar</div><div class="pre">needs reliable capture receipts</div></li>
+</ol>
+<p class="note" style="margin-top:14px">Explicit non-goals: model suggestions, auto-sorting, sharing lists, custom fields, automation rules, and ranking in Focus.</p>
+</div>
+</section>
+
+<section class="band alt" id="refs">
+<div class="wrap">
+<h2>References</h2>
+<ul class="links">
+<li><a href="https://stevekinney.com/courses/agentic-engineering-playbook/narrowleaf-steel-thread">Narrowleaf's first release (steel thread)</a></li>
+<li><a href="https://stevekinney.com/courses/agentic-engineering-playbook/narrowleaf-product-requirements">Narrowleaf product requirements</a></li>
+<li><a href="https://stevekinney.com/courses/agentic-engineering-playbook/seeded-development-user">Seeded development user</a></li>
+<li><a href="https://claude.ai/artifact/87Giz5HT9UXEx9Z9nhhoBw">Narrowleaf prototype (all views)</a></li>
+<li>In the repo: <code>getting_things_done_application_design_ideas.pdf</code>, David Allen's 1994 sketches</li>
+<li><a href="https://gettingthingsdone.com">Getting Things Done</a></li>
+<li><a href="https://remix.run/blog/react-router-v8">React Router v8 announcement</a></li>
+<li><a href="https://developers.cloudflare.com/workers/frameworks/framework-guides/react-router">Cloudflare: React Router on Workers</a></li>
+<li><a href="https://developers.cloudflare.com/d1/">Cloudflare D1</a></li>
+<li><a href="https://developers.cloudflare.com/workers/platform/limits/">Workers limits</a></li>
+<li><a href="https://www.better-auth.com/docs">Better Auth</a></li>
+<li><a href="https://better-auth.com/docs/plugins/passkey">Better Auth passkey plugin</a></li>
+<li><a href="https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default">shadcn/ui: Base UI as default</a></li>
+<li><a href="https://base-ui.com">Base UI</a></li>
+</ul>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Draft v4 for discussion, December 2026. Decided: passkeys first for sign-in; per-user Durable Objects for live updates.</div></footer>
+
+<script>
+{
+  const CP = [
+    { tag: "local-list", note: "Screen and behavior are real. Tasks live in page memory, so a reload empties the list. The server already resolves the seeded user Alex.",
+      does: "Opens the Inbox, adds a task, completes it with the keyboard.", missing: "Storage, sign-in, live URL",
+      checks: ["Type, press Return, the row appears; Tab to the checkbox and complete it", "At 390px the long community-center title wraps, the checkbox stays reachable, and nothing scrolls sideways", "Empty list: the first action is the capture field", "Completing one task leaves the others alone"],
+      rejoin: ["local-list tag", "pnpm run dev → localhost", "Starts empty; page memory"] },
+    { tag: "persistent-list", note: "Adds the task store: an action writes to D1 through tasksFor(Alex). Reload now keeps the row.",
+      does: "Starts empty, adds “Organize a meetup” once, reloads, sees exactly one row.", missing: "Other users, sign-in, live URL",
+      checks: ["Task absent → add once → reload → count is exactly one", "The same check must fail against the in-memory variant, so it tests the store and not the screen"],
+      rejoin: ["persistent-list tag", "pnpm run dev, after local D1 migrations", "Local D1, seeded Alex, no tasks"] },
+    { tag: "private-list", note: "<b>The first release.</b> Adds passkey sign-in, the per-user ownership checks and a deploy to the live URL. Seeded mode is off.",
+      does: "Creates a passkey or signs in with one at the live URL, adds, reloads, completes.", missing: "Clarify, Focus",
+      checks: ["Isolation: Sam's own list loads, Sam gets 404 on Alex's task, and Alex's row is unchanged", "The deployed commit SHA matches the reviewed tag", "Live smoke: passkey sign-in through Playwright's virtual authenticator, add, reload, complete"],
+      rejoin: ["private-list tag", "Live URL (proposed: wrangler deploy from the tag)", "Synthetic users Alex and Sam, each with a virtual-authenticator passkey"] },
+    { tag: "first-upgrade", note: "Adds an empty next_actions table linked back to the original capture. Existing tasks are untouched.",
+      does: "Nothing new is visible: the task is still open, and the screens look the same.", missing: "The next-action slice itself",
+      checks: ["Run the upgrade twice on a populated copy; task rows match the snapshot and next_actions stays empty", "The previous Worker still runs on the upgraded schema in preview", "Next slice's bar: an open Inbox shows an MCP-captured item without a reload"],
+      rejoin: ["first-upgrade tag", "Preview env (proposed)", "A populated copy of the data"] },
+  ];
+  const RULES = [
+    ["Capture needs only text and Return", "An Inbox form whose single field is the title; the action takes nothing else. Focus returns to the field after a submit."],
+    ["The server decides who the user is", "Identity middleware puts the user in context; no handler reads a user id from the request."],
+    ["Another person's task is refused even with a valid id", "tasksFor(userId) puts user_id in every WHERE; zero rows changed → 404. Proven by the Sam check."],
+    ["Nothing leaves the Inbox by accident; original wording kept", "tasks.title is never rewritten. At first-upgrade, next_actions links back to it instead of replacing it."],
+    ["One record, many places", "Views query the same row by id. Completing it anywhere is one UPDATE."],
+    ["Every screen works at phone width and from the keyboard, with visible focus", "Base UI primitives and shadcn focus rings, plus the 390px Playwright check at local-list."],
+    ["Persistence means exactly one row after reload", "D1 behind the action, plus a check designed to fail against in-memory storage."],
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cards = document.getElementById("cards");
+  cards.innerHTML = CP.map((c, i) => `<article class="cpc" id="card${i}">
+    <h3>${c.tag}${i === 2 ? "<small>ships</small>" : ""}</h3>
+    <dl><div><dt>Alex does</dt><dd>${esc(c.does)}</dd></div><div><dt>Still missing</dt><dd>${esc(c.missing)}</dd></div></dl>
+    <div><dt style="color:var(--mute);font-size:13px;font-weight:600">Checks</dt><ul>${c.checks.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="rejoin"><span>Revision</span><code>${esc(c.rejoin[0])}</code><span>Launch</span><div>${esc(c.rejoin[1])}</div><span>Data</span><div>${esc(c.rejoin[2])}</div></div>
+  </article>`).join("");
+  document.getElementById("rulelist").innerHTML = RULES.map(r => `<li><div><b>${esc(r[0])}</b></div><div>${esc(r[1])}</div></li>`).join("");
+
+  const btns = [...document.querySelectorAll(".cps button")];
+  const parts = [...document.querySelectorAll(".diag [data-from]")];
+  const note = document.getElementById("cpnote");
+  const show = n => {
+    btns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.cp === n)));
+    parts.forEach(p => {
+      const from = +p.dataset.from, to = p.dataset.to ? +p.dataset.to : 9, on = n >= from && n <= to;
+      p.classList.toggle(p.dataset.swap ? "gone" : "off", !on);
+    });
+    CP.forEach((_, i) => document.getElementById("card" + i).classList.toggle("sel", i === n));
+    note.innerHTML = `<b>${CP[n].tag}</b> · ${CP[n].note}`;
+    state.cp = n;
+  };
+  const state = { cp: 2 };
+  btns.forEach(b => b.addEventListener("click", () => show(+b.dataset.cp)));
+  const start = d => show(Number.isInteger(d?.cp) ? d.cp : 2);
+  window.claude?.hot?.snapshot(() => state);
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+  for (const b of document.querySelectorAll("[data-copy]")) {
+    b.addEventListener("click", async () => {
+      const t = document.getElementById(b.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+      catch { b.textContent = "Select and copy"; }
+      setTimeout(() => { b.textContent = "Copy"; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>
